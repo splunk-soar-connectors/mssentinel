@@ -27,13 +27,12 @@ def _get_ctx_result(result, provides):
         ctx_result["data"] = {}
         return ctx_result
 
-    if provides == "list incidents":
-        ctx_result["data"] = data
-    elif provides == "get incident alerts":
-        ctx_result["data"] = data
-    elif provides == "get incident entities":
-        ctx_result["data"] = data
-    elif provides == "run query":
+    if (
+        provides == "list incidents"
+        or provides == "get incident alerts"
+        or provides == "get incident entities"
+        or provides == "run query"
+    ):
         ctx_result["data"] = data
     else:
         ctx_result["data"] = data
