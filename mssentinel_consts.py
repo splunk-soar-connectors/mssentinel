@@ -64,14 +64,22 @@ LOG_FAILED_RETRIEVING_INCIDENT_ENTITIES = "Failed to retrieve incident entities"
 LOG_CONNECTING_TO = "Connecting to {to}"
 LOG_FAILED_CREATING_INCIDENT_COMMENT = "Failed to create incident comment"
 
-LOG_UTC_SINCE_TIME_ERROR = "Please provide time in the span of UTC time since Unix epoch 1970-01-01T00:00:00Z."
+LOG_UTC_SINCE_TIME_ERROR = (
+    "Please provide time in the span of UTC time since Unix epoch 1970-01-01T00:00:00Z."
+)
 LOG_GREATER_EQUAL_TIME_ERR = "Invalid {0}, can not be greater than or equal to current UTC time"
 LOG_CONFIG_TIME_POLL_NOW = "'Time range for POLL NOW' or 'Start Time for Schedule/Manual POLL' asset configuration parameter"
 
 LOG_NO_LAST_MODIFIED_TIME = "Could not extract lastModifiedTimeUtc from latest ingested incident."
 LOG_NO_VALUE = "Could not extract value from latest ingested incidents."
-LOG_ERROR_MSG_UNKNOWN = "Unknown error occurred. Please check the asset configuration and|or action parameters."
-LOG_TOKEN_EXPIRED_MSG = ["The access token is invalid", "ExpiredAuthenticationToken", "InvalidTokenError"]
+LOG_ERROR_MSG_UNKNOWN = (
+    "Unknown error occurred. Please check the asset configuration and|or action parameters."
+)
+LOG_TOKEN_EXPIRED_MSG = [
+    "The access token is invalid",
+    "ExpiredAuthenticationToken",
+    "InvalidTokenError",
+]
 LOG_FAILED_PARSING_MAX_ROWS = "Failed to parse max_rows parameter - a positive integer is required"
 LOG_FAILED_PARSING_LIMIT = "Failed to parse limit parameter - a positive integer is required"
 LOG_FAILED_LOGANALYTICS_QUERY = "Failed request to query log analytics workspace"

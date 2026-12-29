@@ -116,7 +116,9 @@ class SentinelConnector(BaseConnector):
         try:
             for key in (STATE_TOKEN_KEY, STATE_LOGANALYTICS_TOKEN_KEY):
                 if state_to_save.get(key):
-                    state_to_save[key] = encryption_helper.encrypt(state_to_save[key], self._asset_id)
+                    state_to_save[key] = encryption_helper.encrypt(
+                        state_to_save[key], self._asset_id
+                    )
             state_to_save[STATE_IS_ENCRYPTED] = True
         except Exception as e:
             self.debug_print(f"Error encrypting connector state: {e!s}")
@@ -129,7 +131,12 @@ class SentinelConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _check_invalid_since_utc_time(self, action_result, time):
         """Determine that given time is not before 1970-01-01T00:00:00Z.
@@ -195,14 +202,21 @@ class SentinelConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             error_txt = _get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_txt!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_txt!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -245,7 +259,9 @@ class SentinelConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         try:
@@ -253,7 +269,12 @@ class SentinelConnector(BaseConnector):
 
         except Exception as e:
             error_txt = _get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_txt!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_txt!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -280,7 +301,9 @@ class SentinelConnector(BaseConnector):
                 if phantom.is_fail(status):
                     return action_result.get_status(), None
 
-                kwargs["headers"]["Authorization"] = f"Bearer {self._state[STATE_LOGANALYTICS_TOKEN_KEY]}"
+                kwargs["headers"]["Authorization"] = (
+                    f"Bearer {self._state[STATE_LOGANALYTICS_TOKEN_KEY]}"
+                )
                 return self._make_rest_call(endpoint, action_result, method, **kwargs)
 
         return ret_val, resp_json
@@ -328,9 +351,14 @@ class SentinelConnector(BaseConnector):
         for _ in range(SENTINEL_MAX_PAGINATION_PAGES):
             if next_link:
                 if not _is_expected_origin(next_link, self._api_url):
-                    return action_result.set_status(phantom.APP_ERROR, "Rejected pagination URL outside the configured Sentinel origin"), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Rejected pagination URL outside the configured Sentinel origin",
+                    ), None
                 if next_link in seen_links:
-                    return action_result.set_status(phantom.APP_ERROR, "Rejected repeated Sentinel pagination URL"), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Rejected repeated Sentinel pagination URL"
+                    ), None
                 seen_links.add(next_link)
                 endpoint = next_link
                 params = {}
@@ -354,7 +382,9 @@ class SentinelConnector(BaseConnector):
 
             next_link = res_json[SENTINEL_JSON_NEXT_LINK]
         else:
-            return action_result.set_status(phantom.APP_ERROR, "Sentinel pagination exceeded its safety limit"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Sentinel pagination exceeded its safety limit"
+            ), None
 
         return phantom.APP_SUCCESS, results_list
 
@@ -401,7 +431,9 @@ class SentinelConnector(BaseConnector):
         if filter:
             params["$filter"] = filter
 
-        ret_val, incident_list = self._make_paginated_sentinel_call(endpoint, action_result, params, limit)
+        ret_val, incident_list = self._make_paginated_sentinel_call(
+            endpoint, action_result, params, limit
+        )
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_RETRIEVING_INCIDENTS)
             return action_result.get_status()
@@ -453,10 +485,14 @@ class SentinelConnector(BaseConnector):
         try:
             container = container[0]
             if not isinstance(container, dict):
-                self.debug_print("Invalid response received while checking for the existing container")
+                self.debug_print(
+                    "Invalid response received while checking for the existing container"
+                )
                 return phantom.APP_ERROR, cid, count
         except Exception as e:
-            self.debug_print(f"Invalid response received while checking for the existing container. Error: {e!s}")
+            self.debug_print(
+                f"Invalid response received while checking for the existing container. Error: {e!s}"
+            )
             return phantom.APP_ERROR, cid, count
 
         cid = container.get("id")
@@ -469,11 +505,15 @@ class SentinelConnector(BaseConnector):
             count = int(self._max_artifacts) - int(artifact_count)
             # Not having space in latest container or exceed a configured limit for artifacts
             if count <= 0:
-                self.debug_print("Not having enough space for the artifacts in the existing container")
+                self.debug_print(
+                    "Not having enough space for the artifacts in the existing container"
+                )
                 cid = None
                 count = None
         except Exception as e:
-            self.debug_print(f"Error occurred while calculating remaining container space. Error: {e!s}")
+            self.debug_print(
+                f"Error occurred while calculating remaining container space. Error: {e!s}"
+            )
             cid = None
             count = None
         return phantom.APP_SUCCESS, cid, count
@@ -512,7 +552,10 @@ class SentinelConnector(BaseConnector):
             start = count
 
         # Divide artifacts list into chunks which length equals to max_artifacts configured in the asset
-        artifacts = [results[i : i + self._max_artifacts] for i in range(start, len(results), self._max_artifacts)]
+        artifacts = [
+            results[i : i + self._max_artifacts]
+            for i in range(start, len(results), self._max_artifacts)
+        ]
 
         for artifacts_list in artifacts:
             ret_val = self._ingest_artifacts(action_result, artifacts_list, name, key)
@@ -531,7 +574,9 @@ class SentinelConnector(BaseConnector):
         Returns:
             :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
-        self.debug_print(f"Ingesting {len(artifacts)} artifacts for {key} results into the {'existing' if {cid} else 'new'} container")
+        self.debug_print(
+            f"Ingesting {len(artifacts)} artifacts for {key} results into the {'existing' if {cid} else 'new'} container"
+        )
         ret_val, message, cid = self._save_ingested(action_result, artifacts, name, key, cid=cid)
 
         if phantom.is_fail(ret_val):
@@ -560,10 +605,17 @@ class SentinelConnector(BaseConnector):
         else:
             container = dict()
             container.update(
-                {"name": name, "description": "incident ingested using MS Sentinel API", "source_data_identifier": key, "artifacts": artifacts}
+                {
+                    "name": name,
+                    "description": "incident ingested using MS Sentinel API",
+                    "source_data_identifier": key,
+                    "artifacts": artifacts,
+                }
             )
             ret_val, message, cid = self.save_container(container)
-            self.debug_print(f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}")
+            self.debug_print(
+                f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}"
+            )
         return ret_val, message, cid
 
     def _create_incident_artifacts(self, action_result, incident):
@@ -590,7 +642,9 @@ class SentinelConnector(BaseConnector):
         config = self.get_config()
 
         start_time_scheduled_poll = config.get(SENTINEL_APP_CONFIG_START_TIME_SCHEDULED_POLL)
-        last_modified_time = (datetime.now() - timedelta(days=7)).strftime(SENTINEL_APP_DT_STR_FORMAT)  # Let's fall back to the last 7 days
+        last_modified_time = (datetime.now() - timedelta(days=7)).strftime(
+            SENTINEL_APP_DT_STR_FORMAT
+        )  # Let's fall back to the last 7 days
         self._max_artifacts = config.get("max_artifacts", SENTINEL_APP_CONFIG_MAX_ARTIFACTS_DEFAULT)
         incidents = []
         max_incidents = SENTINEL_APP_CONFIG_MAX_INCIDENTS_DEFAULT
@@ -610,7 +664,9 @@ class SentinelConnector(BaseConnector):
 
         elif self._state.get(STATE_FIRST_RUN, True):
             self._state[STATE_FIRST_RUN] = False
-            max_incidents = int(config.get(SENTINEL_APP_CONFIG_FIRST_RUN_MAX_INCIDENTS, max_incidents))
+            max_incidents = int(
+                config.get(SENTINEL_APP_CONFIG_FIRST_RUN_MAX_INCIDENTS, max_incidents)
+            )
         else:
             if self._state.get(STATE_LAST_TIME):
                 last_modified_time = self._state[STATE_LAST_TIME]
@@ -621,7 +677,9 @@ class SentinelConnector(BaseConnector):
 
         params = {"$filter": filter, "$top": SENTINEL_API_INCIDENTS_PAGE_SIZE}
 
-        ret_val, incidents = self._make_paginated_sentinel_call(endpoint, action_result, params, max_incidents)
+        ret_val, incidents = self._make_paginated_sentinel_call(
+            endpoint, action_result, params, max_incidents
+        )
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_RETRIEVING_INCIDENTS)
             return action_result.get_status()
@@ -634,15 +692,24 @@ class SentinelConnector(BaseConnector):
                 # Create artifacts from the incidents
                 artifacts = self._create_incident_artifacts(action_result, incident)
             except Exception as e:
-                self.debug_print(f"Error occurred while creating artifacts for incidents. Error: {e!s}")
+                self.debug_print(
+                    f"Error occurred while creating artifacts for incidents. Error: {e!s}"
+                )
                 # Make incidents as empty list
                 incidents = list()
 
             # Save artifacts for incidents
             try:
-                self._save_artifacts(action_result, artifacts, name=incident["properties"]["title"], key=incident["name"])
+                self._save_artifacts(
+                    action_result,
+                    artifacts,
+                    name=incident["properties"]["title"],
+                    key=incident["name"],
+                )
             except Exception as e:
-                self.debug_print(f"Error occurred while saving artifacts for incidents. Error: {e!s}")
+                self.debug_print(
+                    f"Error occurred while saving artifacts for incidents. Error: {e!s}"
+                )
 
         summary = action_result.update_summary({})
         summary["total_incidents"] = len(incidents)
@@ -655,7 +722,9 @@ class SentinelConnector(BaseConnector):
 
             self._state[STATE_LAST_TIME] = incidents[0]["properties"][SENTINEL_JSON_LAST_MODIFIED]
             if phantom.is_fail(self._save_encrypted_state()):
-                return action_result.set_status(phantom.APP_ERROR, "Unable to encrypt and save connector state")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Unable to encrypt and save connector state"
+                )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -677,7 +746,9 @@ class SentinelConnector(BaseConnector):
             for alert in alerts_response["value"]:
                 action_result.add_data(alert)
         else:
-            return action_result.set_status(phantom.APP_ERROR, "Could not extract alerts from response")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Could not extract alerts from response"
+            )
 
         summary = action_result.update_summary({})
         summary["total_alerts"] = len(alerts_response["value"])
@@ -692,7 +763,9 @@ class SentinelConnector(BaseConnector):
 
         endpoint = f"{self._api_url}{SENTINEL_API_INCIDENTS}/{incident_name}/entities"
 
-        ret_val, entities_response = self._make_sentinel_call(endpoint, action_result, method="post")
+        ret_val, entities_response = self._make_sentinel_call(
+            endpoint, action_result, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_RETRIEVING_INCIDENT_ALERTS)
@@ -774,11 +847,15 @@ class SentinelConnector(BaseConnector):
             if classification:
                 updated_incident_base["properties"]["classification"] = classification
             if classification_comment:
-                updated_incident_base["properties"]["classificationComment"] = classification_comment
+                updated_incident_base["properties"]["classificationComment"] = (
+                    classification_comment
+                )
             if classification_reason:
                 updated_incident_base["properties"]["classificationReason"] = classification_reason
 
-        ret_val, updated_incident = self._make_sentinel_call(endpoint, action_result, method="put", json=updated_incident_base)
+        ret_val, updated_incident = self._make_sentinel_call(
+            endpoint, action_result, method="put", json=updated_incident_base
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_RETRIEVING_INCIDENT)
@@ -805,7 +882,9 @@ class SentinelConnector(BaseConnector):
 
         payload = {"properties": {"message": message}}
 
-        ret_val, response = self._make_sentinel_call(endpoint, action_result, method="put", json=payload)
+        ret_val, response = self._make_sentinel_call(
+            endpoint, action_result, method="put", json=payload
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_CREATING_INCIDENT_COMMENT)
@@ -834,7 +913,9 @@ class SentinelConnector(BaseConnector):
         if timespan:
             payload["timespan"] = timespan
 
-        ret_val, response = self._make_loganalytics_query(action_result, method="post", json=payload)
+        ret_val, response = self._make_loganalytics_query(
+            action_result, method="post", json=payload
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(LOG_FAILED_LOGANALYTICS_QUERY)
@@ -864,7 +945,9 @@ class SentinelConnector(BaseConnector):
 
         if "incident_name" in param and str(param["incident_name"]).strip() in {".", ".."}:
             action_result = self.add_action_result(ActionResult(dict(param)))
-            return action_result.set_status(phantom.APP_ERROR, "Parameter 'incident_name' must identify one incident")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parameter 'incident_name' must identify one incident"
+            )
 
         # Get the action that we are supposed to execute for this App Run
         action_id = self.get_action_identifier()
@@ -906,7 +989,9 @@ class SentinelConnector(BaseConnector):
                 try:
                     self._state[key] = encryption_helper.decrypt(self._state[key], self._asset_id)
                 except Exception as e:
-                    self.debug_print(f"Error decrypting {key}; a new token will be requested: {e!s}")
+                    self.debug_print(
+                        f"Error decrypting {key}; a new token will be requested: {e!s}"
+                    )
                     self._state.pop(key, None)
         self._state.pop(STATE_IS_ENCRYPTED, None)
 
@@ -925,7 +1010,9 @@ class SentinelConnector(BaseConnector):
         self._loganalytics_login_url = LOGANALYTICS_LOGIN_URL.format(tenant_id=self._tenant_id)
 
         self._api_url = SENTINEL_API_URL.format(
-            subscription_id=self._subscription_id, resource_group=self._resource_group_name, workspace_name=self._workspace_name
+            subscription_id=self._subscription_id,
+            resource_group=self._resource_group_name,
+            workspace_name=self._workspace_name,
         )
         self._loganalytics_api_url = LOGANALYTICS_API_URL.format(workspace_id=self._workspace_id)
 
@@ -961,7 +1048,9 @@ class SentinelConnector(BaseConnector):
 
         self._state[STATE_TOKEN_KEY] = resp_json[SENTINEL_JSON_ACCESS_TOKEN]
         if phantom.is_fail(self._save_encrypted_state()):
-            return action_result.set_status(phantom.APP_ERROR, "Unable to encrypt and save the Sentinel access token")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to encrypt and save the Sentinel access token"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -986,7 +1075,9 @@ class SentinelConnector(BaseConnector):
 
         self._state[STATE_LOGANALYTICS_TOKEN_KEY] = resp_json[SENTINEL_JSON_ACCESS_TOKEN]
         if phantom.is_fail(self._save_encrypted_state()):
-            return action_result.set_status(phantom.APP_ERROR, "Unable to encrypt and save the Log Analytics access token")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to encrypt and save the Log Analytics access token"
+            )
 
         return phantom.APP_SUCCESS
 
