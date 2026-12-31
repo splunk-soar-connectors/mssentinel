@@ -1,7 +1,7 @@
 # Sentinel
 
 Publisher: Splunk Community <br>
-Connector Version: 1.0.5 <br>
+Connector Version: 1.0.6 <br>
 Product Vendor: Microsoft <br>
 Product Name: Sentinel <br>
 Minimum Product Version: 7.0.0
