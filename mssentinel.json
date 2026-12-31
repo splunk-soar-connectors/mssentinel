@@ -7,7 +7,7 @@
     "logo": "logo_mssentinel.svg",
     "logo_dark": "logo_mssentinel_dark.svg",
     "product_name": "Sentinel",
-    "python_version": "3.9,3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Splunk Community",
     "license": "Copyright (c) 2022-2026 Splunk Inc.",
@@ -15,7 +15,7 @@
     "utctime_updated": "2026-09-16T04:14:33.666310Z",
     "package_name": "phantom_mssentinel",
     "main_module": "mssentinel_connector.py",
-    "min_phantom_version": "5.3.4",
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "fips_compliant": false,
     "configuration": {
@@ -1051,14 +1051,6 @@
             }
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "chardet",
-                "input_file": "wheels/shared/chardet-3.0.4-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {

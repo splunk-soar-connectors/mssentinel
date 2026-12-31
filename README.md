@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.0.5 <br>
 Product Vendor: Microsoft <br>
 Product Name: Sentinel <br>
-Minimum Product Version: 5.3.4
+Minimum Product Version: 7.0.0
 
 This app provides integration with Microsoft Sentinel
 
