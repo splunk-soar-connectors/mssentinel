@@ -1,4 +1,4 @@
-# File: mssentinel_view.py
+# This source file is mssentinel_view.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #

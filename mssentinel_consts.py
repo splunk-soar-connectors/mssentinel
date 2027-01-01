@@ -1,4 +1,4 @@
-# File: mssentinel_consts.py
+# This source file is mssentinel_consts.py.
 #
 # Copyright (c) 2022-2026 Splunk Inc.
 #
